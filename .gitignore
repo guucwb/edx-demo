@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente — NUNCA commitar (contêm credenciais reais)
+.env
+.env.local
+.env.*.local
+flex-plugin/.env
+flex-plugin/.env.development
+
+# Build e artefatos do Flex Plugin
+flex-plugin/build/
+flex-plugin/logs/
+flex-plugin/.twilio-flex/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# SO / editor
+.DS_Store
+.idea/
+.vscode/

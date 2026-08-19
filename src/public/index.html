@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twilio + ServiceNow + Flex Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ─── Header ──────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-logos">
+        <span class="logo-twilio">twilio</span>
+        <span class="header-plus">+</span>
+        <span class="logo-servicenow">ServiceNow</span>
+        <span class="header-plus">+</span>
+        <span class="logo-flex">Flex</span>
+      </div>
+      <div class="header-title">
+        <h1>Twilio + ServiceNow + Flex Demo</h1>
+        <p class="subtitle">Conversational incident management powered by Twilio</p>
+      </div>
+      <div class="header-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Verificando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ─── Flow Timeline ───────────────────────────────────────── -->
+    <section class="flow-section">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-icon">💬</div>
+          <div class="flow-label">WhatsApp / SMS</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🤖</div>
+          <div class="flow-label">AI Triage</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🎫</div>
+          <div class="flow-label">ServiceNow</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🔐</div>
+          <div class="flow-label">Verify</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🤝</div>
+          <div class="flow-label">Flex Handover</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">👤</div>
+          <div class="flow-label">Agent Reply</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Stats Grid ─────────────────────────────────────────── -->
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <div class="stat-icon">📨</div>
+        <div class="stat-value" id="statMessages">0</div>
+        <div class="stat-label">Total mensagens</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">📡</div>
+        <div class="stat-value" id="statChannel">—</div>
+        <div class="stat-label">Último canal</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">🎫</div>
+        <div class="stat-value" id="statLastCreated">—</div>
+        <div class="stat-label">Último incidente</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-value" id="statAiIntent">—</div>
+        <div class="stat-label">Última intenção (AI)</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" id="statAiConfidence">—</div>
+        <div class="stat-label">Confiança da IA</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">🤝</div>
+        <div class="stat-value" id="statFlexStatus">—</div>
+        <div class="stat-label">Status Flex</div>
+      </div>
+    </section>
+
+    <!-- ─── Detail Panels ─────────────────────────────────────── -->
+    <div class="panels-grid">
+
+      <!-- AI Triage Panel -->
+      <div class="card panel-card" id="panelAiTriage">
+        <h2 class="panel-title">🤖 AI Triage</h2>
+        <div class="panel-row">
+          <span class="panel-label">Intenção</span>
+          <span class="panel-value" id="aiIntent">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Categoria</span>
+          <span class="panel-value" id="aiCategory">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Urgência</span>
+          <span class="panel-value" id="aiUrgency">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Impacto</span>
+          <span class="panel-value" id="aiImpact">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Confiança</span>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar" id="aiConfidenceBar"></div>
+          </div>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Resumo</span>
+          <span class="panel-value panel-value--muted" id="aiSummary">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Ação recomendada</span>
+          <span class="panel-value" id="aiRecommendedAction">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Precisa humano</span>
+          <span class="badge" id="aiNeedsHuman">—</span>
+        </div>
+      </div>
+
+      <!-- Verify Panel -->
+      <div class="card panel-card" id="panelVerify">
+        <h2 class="panel-title">🔐 Verify</h2>
+        <div class="panel-row">
+          <span class="panel-label">Última ação</span>
+          <span class="panel-value" id="verifyAction">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Timestamp</span>
+          <span class="panel-value panel-value--muted" id="verifyTimestamp">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Verificado</span>
+          <span class="badge" id="verifyStatus">—</span>
+        </div>
+      </div>
+
+      <!-- ServiceNow Panel -->
+      <div class="card panel-card" id="panelServiceNow">
+        <h2 class="panel-title">🎫 ServiceNow</h2>
+        <div class="panel-row">
+          <span class="panel-label">Último criado</span>
+          <span class="panel-value" id="snowNumber">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Estado</span>
+          <span class="panel-value" id="snowState">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Prioridade</span>
+          <span class="panel-value" id="snowPriority">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Descrição</span>
+          <span class="panel-value panel-value--muted" id="snowDescription">—</span>
+        </div>
+        <div class="panel-row">
+          <span class="panel-label">Link</span>
+          <a class="panel-link" id="snowLink" href="#" target="_blank" rel="noopener noreferrer">—</a>
+        </div>
+        <div class="panel-row" id="rowSnowQueried" style="display:none; border-top:1px solid #e5e7eb; padding-top:8px; margin-top:4px;">
+          <span class="panel-label">Última consulta</span>
+          <span class="panel-value" id="snowQueriedNumber">—</span>
+          <span class="panel-value panel-value--muted" id="snowQueriedState" style="font-size:0.8rem;"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── Flex Handover Panel ────────────────────────────────── -->
+    <div class="card panel-card panel-card--flex" id="panelFlex">
+      <h2 class="panel-title">🤝 Flex Handover</h2>
+      <div class="flex-panel-header">
+        <div class="flex-status-row">
+          <span class="panel-label">Status</span>
+          <span class="badge badge--flex" id="flexStatus">NOT_REQUESTED</span>
+        </div>
+        <div class="flex-warning" id="flexFallbackWarning" hidden>
+          ⚠️ Fallback mode — conversation forwarded via alternate route
+        </div>
+      </div>
+      <div class="panels-grid panels-grid--flex">
+        <div>
+          <div class="panel-row">
+            <span class="panel-label">interactionSid</span>
+            <code class="panel-code" id="flexInteractionSid">—</code>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">conversationSid</span>
+            <code class="panel-code" id="flexConversationSid">—</code>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">taskSid</span>
+            <code class="panel-code" id="flexTaskSid">—</code>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Customer</span>
+            <span class="panel-value" id="flexCustomer">—</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Verificado</span>
+            <span class="panel-value" id="flexVerified">—</span>
+          </div>
+        </div>
+        <div>
+          <div class="panel-row">
+            <span class="panel-label">AI Summary</span>
+            <span class="panel-value panel-value--muted" id="flexAiSummary">—</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Ação recomendada</span>
+            <span class="panel-value" id="flexRecommendedAction">—</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">ServiceNow URL</span>
+            <a class="panel-link" id="flexSnowUrl" href="#" target="_blank" rel="noopener noreferrer">—</a>
+          </div>
+        </div>
+      </div>
+      <div class="json-toggle-wrap">
+        <button class="btn btn-ghost" id="btnToggleJson" onclick="toggleJsonContext()">▶ Ver pacote de contexto JSON</button>
+        <pre class="json-context" id="jsonContext" hidden></pre>
+      </div>
+    </div>
+
+    <!-- ─── What This Proves ──────────────────────────────────── -->
+    <section class="proves-section">
+      <h2 class="section-title">O que esta demo prova</h2>
+      <div class="proves-grid">
+        <div class="card proves-card">
+          <div class="proves-icon">📲</div>
+          <h3>Channels become workflows</h3>
+          <p>WhatsApp e SMS viram fluxos estruturados de resolução de incidentes.</p>
+        </div>
+        <div class="card proves-card">
+          <div class="proves-icon">🧠</div>
+          <h3>AI structures unstructured messages</h3>
+          <p>Mensagens livres dos clientes são classificadas com intenção, urgência e impacto.</p>
+        </div>
+        <div class="card proves-card">
+          <div class="proves-icon">🔐</div>
+          <h3>Verify adds trust before sensitive actions</h3>
+          <p>A identidade é confirmada via Twilio Verify antes de qualquer ação crítica.</p>
+        </div>
+        <div class="card proves-card">
+          <div class="proves-icon">🗃️</div>
+          <h3>ServiceNow remains the system of record</h3>
+          <p>Todos os incidentes são criados e rastreados no ServiceNow via REST API.</p>
+        </div>
+        <div class="card proves-card">
+          <div class="proves-icon">🤝</div>
+          <h3>Flex receives the customer with context</h3>
+          <p>O agente Flex recebe o cliente já com AI summary, incidente e identidade verificada.</p>
+        </div>
+        <div class="card proves-card">
+          <div class="proves-icon">⚡</div>
+          <h3>Twilio orchestrates the full customer interaction</h3>
+          <p>Um único sistema Twilio conecta mensageria, AI, verificação e contact center.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Demo Actions ──────────────────────────────────────── -->
+    <section class="actions-section">
+      <h2 class="section-title">Ações de Demo</h2>
+      <div class="actions-grid">
+
+        <div class="card action-card">
+          <h3>Criar incidente demo</h3>
+          <p>Cria um incidente de demonstração no ServiceNow via API REST.</p>
+          <button class="btn btn-primary" id="btnCreate" onclick="demoCreate()">🎫 Criar incidente demo</button>
+          <div class="action-result" id="resultCreate"></div>
+        </div>
+
+        <div class="card action-card">
+          <h3>Consultar último incidente</h3>
+          <p>Consulta um incidente pelo número INC no ServiceNow.</p>
+          <div class="input-row">
+            <input type="text" id="inputQuery" placeholder="INCxxxxxxx" maxlength="20" />
+            <button class="btn btn-secondary" onclick="demoQuery()">🔍 Consultar</button>
+          </div>
+          <div class="action-result" id="resultQuery"></div>
+        </div>
+
+        <div class="card action-card">
+          <h3>Atualizar último incidente</h3>
+          <p>Adiciona um comentário customer-visible no incidente.</p>
+          <div class="input-col">
+            <input type="text" id="inputUpdateNum" placeholder="INCxxxxxxx" maxlength="20" />
+            <textarea id="inputUpdateMsg" placeholder="Sua mensagem de atualização..." rows="2"></textarea>
+            <button class="btn btn-secondary" onclick="demoUpdate()">✏️ Atualizar</button>
+          </div>
+          <div class="action-result" id="resultUpdate"></div>
+        </div>
+
+        <div class="card action-card">
+          <h3>Simular handover para Flex</h3>
+          <p>Envia o contexto atual do cliente para o Twilio Flex via Interactions API.</p>
+          <button class="btn btn-primary" id="btnHandoff" onclick="demoHandoff()">🤝 Simular handover para Flex</button>
+          <div class="action-result" id="resultHandoff"></div>
+        </div>
+
+        <div class="card action-card">
+          <h3>Limpar logs</h3>
+          <p>Remove todos os logs exibidos no painel de terminal abaixo.</p>
+          <button class="btn btn-ghost" onclick="clearLogs()">🗑️ Limpar logs</button>
+          <div class="action-result" id="resultClear"></div>
+        </div>
+
+        <div class="card action-card">
+          <h3>Resetar sessões</h3>
+          <p>Apaga todas as sessões em memória. Todos os usuários voltam ao estado inicial.</p>
+          <button class="btn btn-ghost btn-danger" id="btnReset" onclick="demoResetSessions()">🔄 Resetar todas as sessões</button>
+          <div class="action-result" id="resultReset"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ─── Logs Panel ────────────────────────────────────────── -->
+    <section class="logs-section">
+      <div class="logs-header">
+        <h2 class="section-title">Logs em Tempo Real</h2>
+        <div class="logs-controls">
+          <span class="log-count" id="logCount">0 logs</span>
+          <button class="btn btn-ghost" onclick="clearLogs()">Limpar</button>
+          <button class="btn btn-ghost" id="btnPause" onclick="togglePause()">⏸ Pausar</button>
+        </div>
+      </div>
+      <div class="logs-panel" id="logsPanel">
+        <div class="log-empty">Aguardando operações...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Twilio + ServiceNow + Flex Demo &nbsp;|&nbsp; Powered by Twilio Messaging · Verify · Flex · ServiceNow REST API</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

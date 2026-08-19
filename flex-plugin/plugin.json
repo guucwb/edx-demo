@@ -1,0 +1,7 @@
+{
+  "name": "edx-flex-plugin",
+  "version": "1.0.0",
+  "class": "EDXFlexPlugin",
+  "description": "Twilio Day EDX — Painel de contexto ServiceNow para agentes",
+  "changelog": "Versão inicial com triagem por IA, ações de chamado e histórico de conversa."
+}

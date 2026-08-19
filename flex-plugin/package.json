@@ -1,0 +1,25 @@
+{
+  "name": "edx-flex-plugin",
+  "description": "Twilio Day EDX — Flex Plugin para suporte ServiceNow",
+  "version": "0.0.5",
+  "private": true,
+  "dependencies": {
+    "@twilio/flex-plugin-scripts": "^7.0.0",
+    "@twilio/flex-ui": "^2.0.0",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "redux": "^4.2.0",
+    "react-redux": "^7.2.2"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "start": "flex-plugin start",
+    "build": "flex-plugin build",
+    "deploy": "flex-plugin deploy",
+    "release": "flex-plugin release",
+    "test": "flex-plugin test",
+    "eject": "flex-plugin eject"
+  },
+  "homepage": ".",
+  "devServer": "http://localhost:3001"
+}
